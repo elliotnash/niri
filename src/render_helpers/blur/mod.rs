@@ -259,7 +259,7 @@ impl EffectsFramebuffers {
         let tex_fb = renderer.bind(&mut self.effects).unwrap();
         let mut optimized_blur_fb = renderer.bind(&mut self.optimized_blur).unwrap();
 
-        renderer.blit(
+        let _ = renderer.blit(
             &tex_fb,
             &mut optimized_blur_fb,
             Rectangle::from_size(output_size),

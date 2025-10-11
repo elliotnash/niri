@@ -936,8 +936,10 @@ pub enum LayoutSwitchTarget {
 /// How windows display in a column.
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
 #[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
+#[derive(Default)]
 pub enum ColumnDisplay {
     /// Windows are tiled vertically across the working area height.
+    #[default]
     Normal,
     /// Windows are in tabs.
     Tabbed,
