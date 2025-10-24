@@ -150,7 +150,7 @@ use crate::input::scroll_tracker::ScrollTracker;
 use crate::input::{
     apply_libinput_settings, mods_with_finger_scroll_binds, mods_with_horizontal_wheel_binds,
     mods_with_mouse_binds, mods_with_tablet_stylus_binds, mods_with_vertical_wheel_binds,
-    TabletData,
+    DeviceData, TabletData,
 };
 use crate::ipc::server::IpcServer;
 use crate::layer::mapped::LayerSurfaceRenderElement;
@@ -298,7 +298,7 @@ pub struct Niri {
     /// Runtime toggle for touchpad disabled state (combined with config.touchpad.off).
     pub touchpad_disabled_by_toggle: bool,
 
-    pub devices: HashSet<input::Device>,
+    pub devices: HashMap<input::Device, DeviceData>,
     pub tablets: HashMap<input::Device, TabletData>,
     pub touch: HashSet<input::Device>,
 
@@ -1708,7 +1708,7 @@ impl State {
         let keyboards = self
             .niri
             .devices
-            .iter()
+            .keys()
             .filter(|device| device.has_capability(input::DeviceCapability::Keyboard))
             .cloned();
 
@@ -1970,7 +1970,7 @@ impl State {
 
         if libinput_config_changed {
             let config = self.niri.config.borrow();
-            for mut device in self.niri.devices.iter().cloned() {
+            for mut device in self.niri.devices.keys().cloned() {
                 apply_libinput_settings(
                     &config.input,
                     &mut device,
@@ -2965,7 +2965,7 @@ impl Niri {
             ignore_power_key_until: None,
             touchpad_disabled_by_toggle: false,
 
-            devices: HashSet::new(),
+            devices: HashMap::new(),
             tablets: HashMap::new(),
             touch: HashSet::new(),
 

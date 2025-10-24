@@ -82,6 +82,11 @@ use backend_ext::{NiriInputBackend as InputBackend, NiriInputDevice as _};
 
 pub const DOUBLE_CLICK_TIME: Duration = Duration::from_millis(400);
 
+#[derive(Debug, Clone, PartialEq)]
+pub struct DeviceData {
+    pub name: String,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct TabletData {
     pub aspect_ratio: f64,
@@ -262,7 +267,9 @@ impl State {
 
         match event {
             InputEvent::DeviceAdded { device } => {
-                self.niri.devices.insert(device.clone());
+                let name = device.name().to_string();
+                let data = DeviceData { name };
+                self.niri.devices.insert(device.clone(), data);
 
                 if device.has_capability(input::DeviceCapability::TabletTool) {
                     match device.size() {
@@ -1014,7 +1021,7 @@ impl State {
             Action::ToggleTouchpad => {
                 self.niri.touchpad_disabled_by_toggle = !self.niri.touchpad_disabled_by_toggle;
                 let config = self.niri.config.borrow();
-                for mut device in self.niri.devices.iter().cloned() {
+                for mut device in self.niri.devices.keys().cloned() {
                     if device.config_tap_finger_count() > 0 {
                         apply_libinput_settings(
                             &config.input,
